@@ -1,0 +1,71 @@
+# ==============================================================
+#  GitHub Actions Workflow: Automated Tests for Udacity Project
+# --------------------------------------------------------------
+#  This workflow installs dependencies, builds the local package,
+#  and runs pytest automatically on every push or pull request
+#  to the main branch. It ensures code reproducibility and
+#  continuous integration across environments.
+# ==============================================================
+
+name: Tests
+
+on:
+  # Trigger the workflow on any push or pull request to the main branch
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build:
+    # Use the latest stable Ubuntu environment
+    runs-on: ubuntu-latest
+
+    strategy:
+      # Define the Python versions to test with
+      matrix:
+        python-version: [3.12]
+
+    steps:
+      # ----------------------------------------------------------
+      # Step 1: Checkout the repository into the runner
+      # ----------------------------------------------------------
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # ----------------------------------------------------------
+      # Step 2: Set up the Python environment
+      # ----------------------------------------------------------
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      # ----------------------------------------------------------
+      # Step 3: Install project dependencies
+      # ----------------------------------------------------------
+      - name: Install dependencies
+        run: |
+          # Upgrade pip and install all dependencies from requirements.txt
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      # ----------------------------------------------------------
+      # Step 4: Build and install the local package
+      # ----------------------------------------------------------
+      - name: Build and install local package
+        run: |
+          # Navigate into the package directory
+          cd python-package
+          # Build the distribution archive
+          python setup.py sdist
+          # Install the local package in editable mode
+          pip install -e .
+
+      # ----------------------------------------------------------
+      # Step 5: Run automated tests using pytest
+      # ----------------------------------------------------------
+      - name: Run tests
+        run: |
+          # Run pytest quietly to produce compact output
+          pytest -q
